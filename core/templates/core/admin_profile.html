@@ -1,0 +1,493 @@
+{% extends "base.html" %}
+{% load static %}
+{% load jalali_filters %}
+
+{% block title %}
+پروفایل مدیریت
+{% endblock  %}
+
+{% block content %}
+<div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+    <a
+        href="{% url 'home' %}"
+        class="inline-flex items-center justify-center px-2 py-3 font-medium text-sm text-slate-500 transition hover:text-slate-800"
+        >
+         بازگشت به صفحه اصلی
+    </a>
+    <!--هدر داشبورد مدیریت-->
+    <section class="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-900 to-indigo-700 via-indigo-500 p-6 text-white shadow-xl shadow-indigo-900/10 sm:p-8 lg:p-10">
+
+        <div class="pointer-events-none absolute -left-20 -top-24 h-72 w-72 rounded-full bg-white/5 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-32 right-1/3 h-64 w-64 rounded-full bg-violet-400/10 blur-3xl"></div>
+
+        <div class="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-[1fr_340px] lg:gap-12">
+            <!--خوش آمد گویی به مدیر-->
+            <div class="flex flex-col gap-5">
+                <div class="flex items-center gap-2">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5L12 3z"/>
+                        </svg>
+                    </span>
+                    <span class="text-sm font-semibold tracking-wide text-indigo-200">
+                        پنل مدیریت
+                    </span>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-semibold leading-relaxed sm:text-3xl lg:text-4xl">
+                        خوش آمدید
+                        <span class="text-indigo-200">{{request.user.username}}</span>
+                    </h1>
+                    <p class="mt-4 max-w-2xl text-sm font-medium leading-8 text-indigo-100/90 sm:text-base">
+                        مدیریت محترم سایت از این بخش قادر خواهید بود سفارش ها،پیام ها و درخواست های کاربران را مدیریت و پیگیری نمایید
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-medium text-indigo-100/80">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60"></span>
+                        <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+                    </span>
+                    حساب کاربری شما فعال است
+                </div>
+            </div>
+            <!--مدیریت حساب-->
+            <div class="rounded-2xl border-border-white/15 bg-white/[0.08] p-5 shadow-lg backdrop-blur-xl sm:p-6">
+                <div class="mb-5 flex items-center gap-3">
+                    <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.95.68l1.1 3.3a1 1 0 01-.5 1.2l-2.1 1.05a11 11 0 005.03 5.03l1.05-2.1a1 1 0 011.2-.5l3.3 1.1a1 1 0 01.68.95V18a2 2 0 01-2 2h-1C8.16 20 3 14.84 3 8V5z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-white">
+                            اطلاعات تماس
+                        </h2>
+                        <p class="mt-1 text-xs text-indigo-200">
+                            مدیریت اطلاعات حساب کاربری
+                        </p>
+                    </div>
+                </div>
+                <div class="rounded-xl border border-white/10 bg-black/10 p-4">
+                    <div class="mb-2 flex items-center justify-between">
+                        <span class="text-xs font-medium text-indigo-200">
+                            شماره موبایل ثبت شده
+                        </span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 11.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z"/>
+                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1114 0z"/>
+                         </svg>
+                    </div>
+                    <p class="text-left text-base font-bold tracking-wider text-white sm:text-lg">
+                        {{current_phone_number|default:"شماره ای ثبت نشده است"}}
+                    </p>
+                </div>
+                <a 
+                  href="{% url 'change_phone' %}"
+                  class="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-black/40 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-indigo-800"
+                  >
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a2.1 2.1 0 112.97 2.97l-1.687 1.688m-2.97-2.97L7.5 13.85l-.5 3.15 3.15-.5 9.862-9.043m-2.97-2.97L20 6.44"/>
+                  </svg>
+
+                  تغییر شماره موبایل
+
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                  </svg>
+                </a>
+            </div>
+        </div>
+    </section>
+    <!--وضعیت کل سفارشات-->
+    <section class="mb-8 overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-7">
+        <div class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 7h6m-6 4h6"/>
+                         </svg>
+                    </span>
+                    <h2 class="text-lg font-extrabold text-slate-800 sm:text-xl">
+                        وضعیت کلی سفارش ها
+                    </h2>
+                </div>
+                <p class="mt-3 text-sm leading-6 text-slate-500">
+                    نمای کلی از سفارش های ثبت شده و روند رسیدگی به درخواست های کاربران
+                </p>
+            </div>
+            <div class="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
+                <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                آمار سفارش ها
+            </div>
+        </div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {% for card in stats_cards %}
+                <article class="group overflow-hidden relative rounded-2xl bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+                    <div class="pointer-events-none absolute -left-8 -top-8 h-24 w-24 border rounded-full opacity-40 
+                                {% if card.color == "indigo" %}bg-indigo-200 border-indigo-500
+                                {% elif card.color == "blue" %}bg-blue-200 border-blue-200
+                                {% elif card.color == "amber" %}bg-amber-200 border-amber-200
+                                {% elif card.color == "emerald" %}bg-emerald-200 border-emerald-200
+                                {% elif card.color == "red" %}bg-rose-200 border-rose-200
+                                {% elif card.color == "violet" %}bg-violet-200 border-violet-200
+                                {% elif card.color == "slate" %}bg-slate-200 border-slate-200    
+                                {% endif %}"></div>
+                    <div class="relative">
+                        <div class="flex items-center justify-between gap-3">
+                            <p class="text-sm font-semibold text-slate-500">
+                                {{card.title}}
+                            </p>
+                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-lg font-bold  transition-transform duration-300 hover:scale-110">
+                                {{card.icon}}
+                            </span>
+                        </div>
+                        <div class="mt-5 flex items-baseline gap-2">
+                            <p class="text-3xl font-extrabold tracking-tight  tabular-nums
+                                      {% if card.color == "indigo" %} text-indigo-700
+                                      {% elif card.color == "blue" %} text-blue-700
+                                      {% elif card.color == "amber" %} text-amber-700 
+                                      {% elif card.color == "red" %} text-rose-700 
+                                      {% elif card.color == "emerald" %} text-emerald-700 
+                                      {% elif card.color == "violet" %} text-violet-700 
+                                      {% elif card.color == "slate" %} text-slate-700 
+                                      {% endif %}">
+                                {{card.count}}
+                            </p>
+                            <span class="text-xs font-medium text-slate-400">
+                                سفارش
+                            </span>
+                        </div>
+                        <div class="mt-4 flex items-center gap-2 border-t border-slate-100 pt-3">
+                            <span class="h-1.5 w-1.5 shrink-0 rounded-full
+                                        {% if card.color == "indigo" %} bg-indigo-500
+                                        {% elif card.color == "blue" %} bg-blue-500
+                                        {% elif card.color == "amber" %} bg-amber-500
+                                        {% elif card.color == "red" %} bg-rose-500
+                                        {% elif card.color == "violet" %} bg-violet-500
+                                        {% elif card.color == "emerald" %} bg-emerald-500
+                                        {% elif card.color == "slate" %} bg-slate-500          
+                                        {% endif %}"></span>
+                            <p class="text-xs leading-5 text-slate-500">
+                                {{card.description}}
+                            </p>
+                        </div>
+                    </div>
+                </article>
+            
+            {% endfor %}
+        </div>
+    </section>
+    <!--مشاهده سفارش های کاربران-->
+    <section class="mb-8 overflow-hidden rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-7">
+        <div class="mb-6 flex flex-col fap-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="px-1">
+                    <div class="flex items-center gap-2.5">
+                        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100">
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                              class="h-5 w-5"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                              stroke-width="1.8">
+                              <path stroke-linecap="round" stroke-linejoin="round"
+                                 d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2m-6 4h6m-6 4h6m-6 4h3"/>
+                            </svg>
+                        </span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">
+                            مدیریت سفارش ها
+                        </h2>
+                    </div>
+                    <p class="mt-2 text-sm text-slate-500 leading-6">
+                        مشاهده،بررسی و مدیریت درخواست های ثبت شده توسط کاربران
+                    </p>
+                </div>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
+                <div class="flex flex-wrap gap-2">
+                    {% for filter in status_filters %}
+                    <button 
+                       type="button" 
+                       class="order-filter inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-medium transition-all duration-200
+                              {% if filter.value == "all" %}bg-indigo-600 text-white shadow-sm shadow-indigo-200 hover:bg-indigo-700
+                              {% else %}
+                               bg-slate-50 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 
+                              {% endif %}"
+                               data-filter="{{filter.value}}"
+                               >
+                               {{filter.label}}
+                            </button>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% if orders %}
+           <div class="flex flex-col gap-4">
+            {% for order in orders %}
+            <article data-order-status="{{order.status}}" class="group bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md hover:border-slate-300 transition-all duration-200">
+                <div class="px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 shrink-0 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100">
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                               class="w-5 h-5"
+                               fill="none"
+                               viewBox="0 0 24 24"
+                               stroke="currentColor"
+                               stroke-width="1.8">
+                              <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM4 21a8 8 0 0116 0"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-4">
+                                <h3 class="font-semibold text-slate-800 truncate">
+                                  {{order.user.username}}
+                                </h3>
+                                <h2 class="font-semibold text-slate-800 truncate">
+                                    شماره موبایل: 
+                                    {% if order.user.profile.phone_number %}
+                                     {{order.user.profile.phone_number}}
+                                    {% else %}
+                                     <span class="text-slate-400 font-normal">ثبت نشده است</span>
+                                    {% endif %}
+                                </h2>
+                                
+                            </div>
+                            <div class="flex items-center flex-wrap gap-2 mt-1 text-xs text-slate-500">
+                                <span>
+                                    درخواست شماره {{order.id}}
+                                </span>
+                                {% if order.created_at %}
+                                <span class="text-slate-300">•</span>
+                                <span>
+                                    {{order.created_at|jalali_date}}
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="shrink-0">
+                     {% for value, label in status_choices %}
+                         {% if value == order.status %}
+                             
+                             {% if value == 'submitted' %}
+                                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                                    {{label}}
+                                 </span>
+
+                             {% elif value == 'reviewing' %}
+                                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                                     <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                     {{ label }}
+                                 </span>
+
+                             {% elif value == 'in_progress' %}
+                                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                                      <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                                      {{ label }}
+                                 </span>
+
+                             {% elif value == 'completed' %}
+                                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                     {{ label }}
+                                 </span>
+
+                             {% elif value == 'rejected' %}
+                                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200">
+                                     <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                     {{ label }}
+                                 </span>
+                             {% elif value == 'cancelled' %}
+                                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-50 text-slate-700 border border-slate-200">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+                                    {{label}}
+                                 </span>    
+
+                            {% endif %}
+
+                       {% endif %}
+                      {% endfor %}  
+                    </div>
+                </div>
+                <div class="border-t border-slate-100"></div>
+                <div class="px-4 sm:px-5 py-3 bg-slate-50/70 flex flex-col lg:flex-row lg:items-center lg:justify-between">
+                    <form 
+                       method="post"
+                       class="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto"
+                       action="">
+
+                       {% csrf_token %}
+
+                       <label 
+                         for="status-{{order.id}}"
+                         class="text-sm text-slate-600 font-medium shrink-0"
+                         >
+                         تغییر وضعیت:
+                       </label>
+                       <div class="flex gap-2 w-full sm:w-auto">
+                        <select 
+                          name="status" 
+                          id="status-{{order.id}}" 
+                          class="min-w-0 flex-1 sm:w-44 px-3 py-2 text-sm bg-white text-slate-700 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-400 transition">
+                          {% for value,label in status_choices %}
+                          <option value="{{value}}" {% if value == order.status %}selected{% endif %}>
+                            {{label}}
+                          </option>
+                          {% endfor %}
+                        </select>
+                        <button type="submit" class="shrink-0 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-sm font-medium transition-colors">
+                            ثبت
+                        </button>
+                       </div>
+                    </form>
+                    <div class="flex flex-col sm:flex-row gap-2 w-full lg:w-auto">
+                        <button 
+                           data-order-id="{{order.id}}" 
+                           class="toggle-messages-btn inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-200 text-slate-600 hover:text-indigo-700 text-sm font-medium transition-colors">
+                           <svg xmlns="http://www.w3.org/2000/svg"
+                             class="w-4 h-4"
+                             fill="none"
+                             viewBox="0 0 24 24"
+                             stroke="currentColor"
+                             stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M8 10h8M8 14h5m-9 5l3.5-3H18a2 2 0 002-2V5a2 2 0 00-2-2H6a2 2 0 00-2 2v14z"/>
+                           </svg>
+                           مشاهده پیام ها
+                        </button>
+                        <button data-detail-id="{{order.id}}" class="message-detail-text inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium transition-colors">
+                            <span id="button-text-{{order.id}}">جزئیات درخواست</span>
+
+                            <svg id="first-icon-{{order.id}}" class="w-4 h-4"
+                               xmlns="http://www.w3.org/2000/svg"
+                               fill="none"
+                               viewBox="0 0 24 24"
+                               stroke="currentColor"
+                               stroke-width="1.8">
+                              <path stroke-linecap="round"
+                                  stroke-linejoin="round"
+                               d="M9 5l7 7-7 7"/>
+                            </svg>
+
+                            <svg id="second-icon-{{order.id}}" class="w-4 h-4"
+                              xmlns="http://www.w3.org/2000/svg"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                              stroke-width="1.8"
+                              style="display:none;">
+                              <path stroke-linecap="round"
+                                 stroke-linejoin="round"
+                                 d="M6 9l6 8 8-8"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="messages-detail-{{order.id}}" hidden class="messages-detail mt-3 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/70">
+                    <div class=" mb-6 flex items-center gap-3 border-b border-slate-200 px-5 py-4">
+                       <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                         <svg xmlns="http://www.w3.org/2000/svg"
+                           class="h-5 w-5"
+                           fill="none"
+                           viewBox="0 0 24 24"
+                           stroke="currentColor"
+                           stroke-width="1.7">
+                          <path stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M8 7h8M8 11h8m-8 4h5m-8 5h14a2 2 0 002-2V6a2 2 0 00-2-2H7a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                       </div>
+                       <div>
+                        <h3 class="text-lg font-bold text-slate-800">
+                            {{order.service.title}}
+                        </h3>
+                        <p class="mt-1 text-sm text-slate-600">
+                            {{order.description|default:"متنی برای این درخواست ثبت نشده است"}}
+                        </p>
+                       </div>
+                    </div>
+                </div>
+                <div 
+                   id="messages-panel-{{order.id}}"
+                   hidden 
+                   class="messages-panel bg-white border-t border-slate-200 text-slate-600">
+                   <div 
+                     id="messages-list-{{order.id}}" 
+                     data-order-id={{order.id}}
+                     data-user-id={{order.user.id}}
+                     data-admin-id={{request.user.id}}
+                     data-user-name={{order.user}}
+                     data-admin-name={{request.user}}
+                     data-messages-url="{% url 'get_admin_messages' order.id %}"
+                     data-read-messages-url="{% url 'by_admin_messages_read' order.id %}"
+                     class="messages-list flex flex-col gap-4 px-4 py-2 rounded-xl text-sm mt-2" >
+                    </div>
+                    <form 
+                      method="post" 
+                      data-order-id={{order.id}} 
+                      data-send-url="{% url 'send_admin_message' order.id %}"
+                      id="send-message-form-{{order.id}}"
+                      class="send-message-form">
+                      {% csrf_token %}
+                      <textarea 
+                        name="message" 
+                        id="message-input-{{order.id}}"
+                        class="w-full auto mt-2 border border-slate-300 rounded-xl"></textarea>
+                    <button 
+                      type="submit"
+                      class="w-full mt-2 px-2 py-2 bg-indigo-700 text-white rounded-xl hover:bg-indigo-500">
+                      ارسال پیام
+                    </button>
+                    </form>
+                </div>
+            </article>
+            {% endfor %}
+           </div>
+           <div
+                id="empty-filter-message"
+                hidden
+                class="col-span-full flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-6 py-12 text-center">
+
+                    <!-- Icon -->
+                    <div class="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-500">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            class="h-8 w-8"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M20 13V7a2 2 0 00-2-2H6a2 2 0 00-2 2v10a2 2 0 002 2h7"/>
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M4 9l8 5 8-5"/>
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M16 19h6m-3-3v6"/>
+                        </svg>
+                    </div>
+
+                    <!-- Text -->
+                    <h3 class="mb-2 text-base font-bold text-slate-800">
+                         سفارشی پیدا نشد!
+                    </h3>
+
+                    <p class="max-w-sm text-sm leading-7 text-slate-500">
+                         در حال حاضر هیچ سفارشی با وضعیت انتخاب‌شده وجود ندارد.
+                    </p>
+
+                    <p class="mt-2 text-xs text-slate-400">
+                         برای مشاهده سفارش‌ها، فیلتر دیگری را انتخاب کنید.
+                    </p>
+
+            </div>
+        </div>
+        {% endif %}
+    </section>
+
+</div>
+
+<script src="{% static 'core/admin_profile.js' defer %}"></script>
+
+{% endblock  %}

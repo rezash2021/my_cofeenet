@@ -5,7 +5,7 @@ from django.db.models import Count
 from django.shortcuts import render,get_object_or_404,redirect
 from django.contrib.auth import authenticate,login,logout
 from django.contrib.auth.models import User
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required,user_passes_test
 from django.views.decorators.http import require_GET,require_POST 
 from django.utils.http import url_has_allowed_host_and_scheme
 from .models import Service,PhoneVerification,Profile,Order,OrderMessage
@@ -570,7 +570,116 @@ def set_new_password(request):
         {
             "form": form,
         },
-    )                         
+    )  
+
+def is_admin(user):return user.is_superuser
+
+@login_required
+@user_passes_test(is_admin) 
+def admin_profile(request):
+
+    profile = request.user.profile
+
+    statuses = Order.STATUS_CHOICES
+    status_category = {}
+    status_count = []
+
+    for value,label in statuses:
+        status_count.append({
+            "value":value,
+            "label":label,
+            "count":Order.objects.filter(status=value).count()
+        }) 
+
+    status_category["status_count"] = status_count   
+
+    order_statuses = {
+     "total_orders": Order.objects.count(),
+    **{
+        f"{item['value']}_orders": item["count"]
+        for item in status_count
+     }
+   }
+
+    stats_cards = [
+            {
+                "title": "کل سفارش‌ها",
+                "count": order_statuses["total_orders"],
+                "description": "مجموع درخواست‌های ثبت‌شده",
+                "color": "indigo",
+                "icon": "#",
+            },
+            {
+                "title": "ثبت شده",
+                "count": order_statuses.get("submitted_orders",0),
+                "description": "در انتظار بررسی اولیه",
+                "color": "blue",
+                "icon": "✓",
+            },
+            {
+                "title": "در حال بررسی",
+                "count": order_statuses.get("reviewing_orders",0),
+                "description": "در حال بررسی درخواست",
+                "color": "amber",
+                "icon": "◷",
+            },
+            {
+                "title": "در حال انجام",
+                "count": order_statuses.get("in_progress_orders",0),
+                "description": "درخواست‌های در حال پیگیری",
+                "color": "violet",
+                "icon": "↻",
+            },
+            {
+                "title": "انجام شده",
+                "count": order_statuses.get("completed_orders",0),
+                "description": "درخواست‌های به پایان رسیده",
+                "color": "emerald",
+                "icon": "✓",
+            },
+            {
+                "title": "رد شده",
+                "count": order_statuses.get("rejected_orders",0),
+                "description": "درخواست‌های ردشده",
+                "color": "red",
+                "icon": "×",
+            },
+            {
+                "title": "لغو شده",
+                "count": order_statuses.get("cancelled_orders",0),
+                "description": "درخواست‌های لغوشده",
+                "color": "slate",
+                "icon": "−",
+            },
+        ]
+
+    status_filters = [
+        {
+            "value":"all",
+            "label":"همه سفارش ها"
+        },
+        *[
+            {
+                "value":status,
+                "label":label
+            }
+            for status,label in Order.STATUS_CHOICES
+        ]
+    ]
+
+    
+
+
+    return render(request,"core/admin_profile.html",{
+        "current_phone_number":profile.phone_number,
+        "stats_cards":stats_cards,
+        "status_count":status_count,
+        **order_statuses,
+        "status_filters":status_filters,
+        "orders":Order.objects.all(),
+        "status_choices":Order.STATUS_CHOICES
+    })
+
 
 @login_required
 def profile(request):
@@ -925,6 +1034,10 @@ def get_order_messages(request,order_id):
         id=order_id,
         user=request.user
     )
+    admin = User.objects.filter(is_superuser=True).first()
+    if(admin is None):
+        return JsonResponse({"error":"ادمین وجود ندارد"},status=404)
+    
     order_messages = OrderMessage.objects.filter(
         order=order,
     ).order_by("created_at")
@@ -941,6 +1054,39 @@ def get_order_messages(request,order_id):
     )
 
     return JsonResponse({
+        "admin_id":admin.id,
+        "admin_name":admin.username,
+        "messages":messages_list
+    })
+
+@user_passes_test(is_admin)
+@login_required
+@require_GET
+def get_admin_messages(request,order_id):
+
+    if request.method != "GET":
+        return JsonResponse({"error":"درخواست با خطا مواجه شد"},status=404)
+
+    order = get_object_or_404(
+        Order,
+        id=order_id,
+    )
+    order_messages = OrderMessage.objects.filter(
+        order=order,
+    ).order_by("created_at")
+    
+    messages_list = list(
+        order_messages.values(
+            "id",
+            "sender_id",
+            "sender__username",
+            "message",
+            "created_at",
+            "is_read"
+        )
+    )
+    
+    return JsonResponse({
         "messages":messages_list
     })
 
@@ -953,6 +1099,10 @@ def send_order_message(request,order_id):
         id=order_id,
         user=request.user
     )
+    admin = User.objects.filter(is_superuser=True).first()
+    if(admin is None):
+            return JsonResponse({"error":"ادمین وجود ندارد"},status=404)
+
     if order.status in ["rejected","cancelled"]:
         return JsonResponse(
             {"error":"برای وضعیت رد شده و لغو شده امکان ارسال پیام وجود ندارد"},
@@ -990,11 +1140,96 @@ def send_order_message(request,order_id):
     return JsonResponse({
         "id":new_message.id,
         "order_id":order_id,
+        "admin_id":admin.id,
+        "admin_name":admin.username,
         "sender_id":request.user.id,
         "message":new_message.message,
         "created_at":new_message.created_at.isoformat(),
         "is_read":new_message.is_read
     },status=201)   
+
+@user_passes_test(is_admin)
+@login_required
+@require_POST
+def send_admin_message(request,order_id):
+    order = get_object_or_404(
+        Order,
+        id=order_id
+    )
+    try:
+        data = json.loads(request.body)
+        if isinstance(data,dict):
+            message = data.get("message")
+        else:
+            return JsonResponse({"error":"ساختار داده ارسال شده قابل قبول نمی باشد"},status=400)
+    except json.JSONDecodeError:
+        return JsonResponse({"error":"دریافت اطلاعات با خطا مواجه گردید"},status=400) 
+
+    if not isinstance(message,str):
+        return JsonResponse({"error":"نوع داده ارسالی قابل قبول نمی باشد"},status=400)
+    message = message.strip()
+    if message == "":
+        return JsonResponse({"error":"پیام نمی تواند خالی باشد"},status=400)
+
+    new_message = OrderMessage.objects.create(
+            order=order,
+            sender=request.user,
+            message=message
+        )
+    
+    return JsonResponse({
+        "id":new_message.id,
+        "order_id":order_id,
+        "user_id":order.user.id,
+        "sender_id":request.user.id,
+        "message":new_message.message,
+        "created_at":new_message.created_at.isoformat(),
+        "is_read":new_message.is_read
+    },status=201)
+
+
+@user_passes_test(is_admin)
+@login_required
+@require_POST
+def by_admin_messages_read(request,order_id):
+    order = get_object_or_404(
+        Order,
+        id=order_id
+    )
+    read_messages = OrderMessage.objects.filter(
+        order=order,
+        sender=order.user,
+        is_read=False
+    ).update(is_read=True)
+
+    return JsonResponse({
+        "success":True,
+       "read_messages":read_messages
+   })
+
+@login_required
+@require_POST
+def by_user_read_messages(request,order_id):
+    order = get_object_or_404(
+        Order,
+        id=order_id,
+        user=request.user
+    )
+    admin = User.objects.filter(is_superuser=True).first()
+
+    read_messages = 0
+
+    if admin:
+        read_messages = OrderMessage.objects.filter(
+                order=order,
+                sender=admin,
+                is_read=False
+            ).update(is_read=True)
+
+    return JsonResponse({
+        "success":True,
+        "read_messages":read_messages
+    })
 
 
 

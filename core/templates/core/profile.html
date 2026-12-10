@@ -69,7 +69,7 @@
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
             <!-- کل سفارش‌ها -->
-            {%for card in stats_cards%}
+            {% for card in stats_cards %}
               <article 
                 class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 
@@ -278,18 +278,20 @@
                                    مشاهده پیام ها
                                 </button>
                                 <div 
-                                 class="messages-panel  bg-white border-t border-slate-200 text-slate-600"
+                                 class="messages-panel bg-white border-t border-slate-200 text-slate-600"
                                  id="messages-panel-{{order.id}}"
                                  hidden>
                                     <div 
                                       id="messages-list-{{order.id}}"
-                                      data-order-id={{order.id}}
+                                      data-order-id={{order.id}}}
+                                      data-user-name={{request.user}}
                                       data-messages-url="{% url 'get_order_messages' order.id %}"
-                                      class="messages-list px-10 py-2 rounded-xl bg-slate-200 text-sm mt-2">
+                                      data-read-messages-url="{% url 'by_user_read_messages' order.id %}"
+                                      class="messages-list flex flex-col gap-4 px-4 py-2 rounded-xl text-sm mt-2">
                                     </div>
                                     <form 
                                       method="post"
-                                      data-order-id="{{order.id}}" 
+                                      data-order-id="{{order.id}}"
                                       data-send-url="{% url 'send_order_message' order.id %}"
                                       class="send-message-form" 
                                       id="send-message-form-{{order.id}}">

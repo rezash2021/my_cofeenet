@@ -34,12 +34,22 @@
 
              <div class="flex items-center gap-4">
 
+              {% if request.user.is_superuser %}
+                <a
+                    href="{% url 'admin_profile' %}"
+                    class="text-slate-700 hover:text-indigo-600 transition"
+                >
+                    {{ user.username }}
+                </a>
+              {% else %}
+
                 <a
                     href="{% url 'profile' %}"
                     class="text-slate-700 hover:text-indigo-600 transition"
                 >
                     {{ user.username }}
                 </a>
+              {% endif %}
 
                 <a
                     href="{% url 'logout' %}"

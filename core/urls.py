@@ -24,5 +24,10 @@ urlpatterns = [
     path("profile/verify_phone/",views.verify_phone,name="verify_phone"),
     path("profile/orders/<int:order_id>/cancel/",views.cancel_order,name="cancel_order"),
     path("profile/orders/<int:order_id>/messages/",views.get_order_messages,name="get_order_messages"),
-    path("profile/orders/<int:order_id>/new_message/",views.send_order_message,name="send_order_message")
+    path("profile/orders/<int:order_id>/new_message/",views.send_order_message,name="send_order_message"),
+    path("profile/orders/<int:order_id>/messages/read/",views.by_user_read_messages,name="by_user_read_messages"),
+    path("admin_profile/",views.admin_profile,name="admin_profile"),
+    path("admin_profile/orders/<int:order_id>/messages/",views.get_admin_messages,name="get_admin_messages"),
+    path("admin_profile/orders/<int:order_id>/new_message/",views.send_admin_message,name="send_admin_message"),
+    path("admin_profile/orders/<int:order_id>/messages/read/",views.by_admin_messages_read,name="by_admin_messages_read"),
 ]
