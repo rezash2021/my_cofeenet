@@ -9,7 +9,7 @@ from django.contrib.auth.decorators import login_required,user_passes_test
 from django.views.decorators.http import require_GET,require_POST 
 from django.utils.http import url_has_allowed_host_and_scheme
 from .models import Service,PhoneVerification,Profile,Order,OrderMessage
-from .form import ( ProfileForm, PhoneChangeForm, PhoneVerificationForm,RegisterForm,ForgotPasswordForm,PasswordForm,OrderForm)
+from .form import ( ProfileForm, PhoneChangeForm, PhoneVerificationForm,RegisterForm,ForgotPasswordForm,PasswordForm,OrderForm,ChangeOrderStatus)
 from .utils import create_phone_verification,can_request_phone_verification
 import json
 
@@ -1148,8 +1148,9 @@ def send_order_message(request,order_id):
         "is_read":new_message.is_read
     },status=201)   
 
-@user_passes_test(is_admin)
+
 @login_required
+@user_passes_test(is_admin)
 @require_POST
 def send_admin_message(request,order_id):
     order = get_object_or_404(
@@ -1232,6 +1233,30 @@ def by_user_read_messages(request,order_id):
     })
 
 
+@login_required
+@user_passes_test(is_admin)
+def change_order_status(request,order_id):
 
+    order = get_object_or_404(
+        Order,
+        id=order_id
+    )
+
+    if request.method == "POST":
+        form = ChangeOrderStatus(request.POST,instance=order)
+        if form.is_valid():
+            form.save()
+            messages.success(
+                request,
+                "وضعیت با موفقیت تغییر کرد"
+            )
+            return redirect("admin_profile")
+        else:
+            messages.error(
+                request,
+                "تغییر وضعیت با شکست مواجه شد"
+            )
+    
+    return redirect("admin_profile")                
 
 

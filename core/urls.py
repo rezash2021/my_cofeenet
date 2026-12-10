@@ -30,4 +30,5 @@ urlpatterns = [
     path("admin_profile/orders/<int:order_id>/messages/",views.get_admin_messages,name="get_admin_messages"),
     path("admin_profile/orders/<int:order_id>/new_message/",views.send_admin_message,name="send_admin_message"),
     path("admin_profile/orders/<int:order_id>/messages/read/",views.by_admin_messages_read,name="by_admin_messages_read"),
+    path("admin_profile/orders/<int:order_id>/change_status/",views.change_order_status,name="change_order_status"),
 ]

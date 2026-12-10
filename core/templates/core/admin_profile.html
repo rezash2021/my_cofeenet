@@ -317,7 +317,7 @@
                     <form 
                        method="post"
                        class="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto"
-                       action="">
+                       action="{% url 'change_order_status' order.id %}">
 
                        {% csrf_token %}
 

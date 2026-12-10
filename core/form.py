@@ -282,7 +282,23 @@ class OrderForm(forms.ModelForm):
             
                 
 
+class ChangeOrderStatus(forms.ModelForm):
 
+    class Meta:
+        model = Order
+        fields = ["status"]
+        labels = {
+            "status":"وضعیت درخواست"
+        }
+        widgets = {
+            "status":forms.Select(
+                attrs={}
+            )
+        }
+    
+
+            
+            
 
 
 
